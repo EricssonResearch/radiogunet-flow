@@ -1,0 +1,49 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: trainsecond
+spec:
+  template:
+    metadata:
+      name: trainsecond
+      labels:
+        ailab-job-type: batch
+        project: pinns
+    spec:
+      nodeSelector:
+        nvidia.com/gpu.product: NVIDIA-H200
+      containers:
+        - name: gpu-container
+          image: registry.researchcloud.internal.ericsson.com/pinns/radiodiff:latest
+          securityContext: #
+            readOnlyRootFilesystem: false #
+          workingDir: /proj/pinns/home/euliefn/pinns/EquUNet/RadioDiff
+          command: ["python3", "train_cond_ldm.py", "--cfg", "./configs/radio_train.yaml"]
+          resources:
+            requests:
+              memory: "128Gi" 
+              cpu: "8" 
+              nvidia.com/gpu: 1 
+            limits:
+              memory: "128Gi"
+              cpu: "8"
+              nvidia.com/gpu: 1
+          volumeMounts:
+            - mountPath: /dev/shm
+              name: dshm
+      volumes:
+        - name: dshm
+          emptyDir:
+            medium: Memory
+            sizeLimit: "32Gi"  # increase shm
+      tolerations:
+        - key: nvidia.com/gpu
+          operator: Exists
+          effect: NoSchedule
+        - key: ericsson.com/lund
+          operator: Exists
+          effect: NoSchedule
+      imagePullSecrets:
+        - name: pinns-secret
+      restartPolicy: Never
+  backoffLimit: 1

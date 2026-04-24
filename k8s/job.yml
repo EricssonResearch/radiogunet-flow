@@ -1,0 +1,47 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: train3
+spec:
+  template:
+    metadata:
+      name: train3
+      labels:
+        ailab-job-type: batch
+        project: pinns
+    spec:
+      containers:
+        - name: gpu-container
+          image: registry.researchcloud.internal.ericsson.com/pinns/equitorch:latest
+          securityContext: #
+            readOnlyRootFilesystem: false #
+          workingDir: /proj/pinns/home/euliefn/pinns/EquUNet
+          command: ["python3", "train_SingleGUNet.py"]
+          resources:
+            requests:
+              memory: "128Gi" 
+              cpu: "8" 
+              nvidia.com/gpu: 1 
+            limits:
+              memory: "128Gi"
+              cpu: "8"
+              nvidia.com/gpu: 1
+          volumeMounts:
+            - mountPath: /dev/shm
+              name: dshm
+      volumes:
+        - name: dshm
+          emptyDir:
+            medium: Memory
+            sizeLimit: "32Gi"  # increase shm
+      tolerations:
+        - key: nvidia.com/gpu
+          operator: Exists
+          effect: NoSchedule
+        - key: ericsson.com/lund
+          operator: Exists
+          effect: NoSchedule
+      imagePullSecrets:
+        - name: pinns-secret
+      restartPolicy: Never
+  backoffLimit: 1

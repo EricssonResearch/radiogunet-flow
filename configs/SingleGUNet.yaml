@@ -1,0 +1,25 @@
+first_gunet:
+  in_channels : 2              # Number of input channels
+  out_channels : 1             # Number of output channels
+  channels : [6,50,100,100,170] # Convolution channels in layers [6,50,100,140,170]
+  image_size: 256              # Size of the images
+  n_conv : 2                   # Number of convolutions >= 2
+  batch_norm : True           # Use batch-norm (True/False)
+  dropout : 0                  # Use dropout? (0 <= dropout < 1)
+  kernel_size : 3              # Kernel size of all convolutions
+  padding : 1                  # Padding on all convolutions
+  equvariant_mask : False      # Whether to mask for equivariance
+  group   : "C4"                # Which rotation group network belongs to
+  init_RConv: False             # set to True for training, False for prediction
+
+model_path: './data/GUNet'
+log_dir: log
+train:
+  log_filename: train.log
+  schedule_step_size: 20
+  lr: !!float 1e-4
+  num_epochs: 30
+  batch_size: 15
+predict:
+  log_filename: predict.log
+  batch_size: 15
